@@ -1,0 +1,52 @@
+[build-system]
+requires = ["hatchling>=1.26.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "orders-grpc-messaging"
+version = "0.1.0"
+description = "Servicio y cliente gRPC para Orders con publicación de OrderCreated en Redis/RabbitMQ"
+requires-python = ">=3.12"
+dependencies = [
+    "grpcio>=1.68.0,<=2.0.0",
+    "protobuf>=5.28.0",
+    "redis>=5.2.0",
+    "aio-pika>=9.5.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "grpcio-tools>=1.68.0,<2.0.0",
+    "grpc-stubs>=1.53.0",
+    "mypy-protobuf>=3.6.0",
+    "types-protobuf>=5.28.0",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "mypy>=1.13.0",
+    "ruff>=0.8.0,<1.0.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/orders_grpc"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+explicit_package_bases = true
+exclude = [
+    ".*_pb2\\.py$",
+    ".*_pb2_grpc\\.py$",
+]
+[[tool.mypy.overrides]]
+module = ["google.*", "grpc.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["*_pb2.py", "*_pb2_grpc.py", "*_pb2.pyi"]
